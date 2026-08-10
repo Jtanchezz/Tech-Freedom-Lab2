@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta
+      name="description"
+      content="Laboratorio académico de José Tanchez sobre frases semilla, derivación HD y direcciones Ethereum."
+    >
+    <meta name="theme-color" content="#111510">
+    <title>LAB2JT · Semilla → Ethereum</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&amp;family=Manrope:wght@400;500;600;700;800&amp;display=swap"
+      rel="stylesheet"
+    >
+    <style>
+      :root {
+        color-scheme: light;
+        --ink: #111510;
+        --muted: #60675d;
+        --paper: #f3f2e9;
+        --surface: #fbfaf3;
+        --line: #d2d3c7;
+        --acid: #dfff55;
+        --acid-dark: #9bbc17;
+        --orange: #ff6534;
+        --red-soft: #ffe0d6;
+        --green: #416a38;
+        --mono: "DM Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+        --sans: "Manrope", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        --max: 1180px;
+        --radius: 18px;
+      }
+
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      body {
+        margin: 0;
+        background:
+          linear-gradient(rgba(17, 21, 16, 0.035) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(17, 21, 16, 0.035) 1px, transparent 1px),
+          var(--paper);
+        background-size: 32px 32px;
+        color: var(--ink);
+        font-family: var(--sans);
+        line-height: 1.6;
+      }
+      a { color: inherit; }
+      button, a { -webkit-tap-highlight-color: transparent; }
+      button { font: inherit; }
+      :focus-visible { outline: 3px solid var(--orange); outline-offset: 3px; }
+
+      .skip-link {
+        position: fixed;
+        z-index: 100;
+        top: 0.75rem;
+        left: 0.75rem;
+        padding: 0.65rem 0.9rem;
+        border-radius: 8px;
+        background: var(--ink);
+        color: white;
+        transform: translateY(-160%);
+      }
+      .skip-link:focus { transform: translateY(0); }
+
+      .site-header {
+        position: sticky;
+        z-index: 20;
+        top: 0.75rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        width: min(calc(100% - 2rem), var(--max));
+        margin: 0.75rem auto 0;
+        padding: 0.65rem;
+        border: 1px solid rgba(210, 211, 199, 0.88);
+        border-radius: 14px;
+        background: rgba(251, 250, 243, 0.9);
+        box-shadow: 0 14px 40px rgba(17, 21, 16, 0.08);
+        backdrop-filter: blur(18px);
+      }
+      .brand { display: flex; gap: 0.65rem; align-items: center; font-weight: 800; text-decoration: none; }
+      .brand-mark {
+        display: grid;
+        width: 2.35rem;
+        height: 2.35rem;
+        place-items: center;
+        border-radius: 9px;
+        background: var(--ink);
+        color: var(--acid);
+        font-family: var(--mono);
+        font-size: 0.72rem;
+      }
+      nav { display: flex; gap: 0.1rem; }
+      nav a { padding: 0.48rem 0.62rem; border-radius: 7px; color: var(--muted); font-size: 0.78rem; font-weight: 700; text-decoration: none; }
+      nav a:hover { background: #e8e8dd; color: var(--ink); }
+      .student-chip { margin: 0; padding: 0 0.5rem; font-family: var(--mono); font-size: 0.68rem; }
+
+      main, footer { width: min(calc(100% - 2rem), var(--max)); margin-inline: auto; }
+      .hero {
+        display: grid;
+        grid-template-columns: minmax(0, 1.16fr) minmax(340px, 0.84fr);
+        gap: clamp(2.5rem, 7vw, 6rem);
+        align-items: center;
+        min-height: calc(100vh - 5rem);
+        padding: clamp(5rem, 10vw, 8rem) 0;
+      }
+      .eyebrow { margin: 0 0 0.8rem; color: var(--green); font-family: var(--mono); font-size: 0.72rem; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; }
+      h1, h2, h3, p { text-wrap: pretty; }
+      h1 { margin: 0; font-size: clamp(3.7rem, 9vw, 7.8rem); font-weight: 800; letter-spacing: -0.075em; line-height: 0.86; }
+      h1 span { color: var(--orange); }
+      h2 { margin: 0; font-size: clamp(2.3rem, 5vw, 4.6rem); font-weight: 800; letter-spacing: -0.055em; line-height: 0.96; }
+      h3 { margin: 0; font-size: 1.06rem; line-height: 1.25; }
+      .hero-summary { max-width: 680px; margin: 1.8rem 0 0; color: var(--muted); font-size: clamp(1rem, 2vw, 1.18rem); }
+      .hero-actions { display: flex; flex-wrap: wrap; gap: 0.65rem; margin-top: 2rem; }
+      .button { display: inline-flex; min-height: 3.1rem; align-items: center; justify-content: center; padding: 0.75rem 1.1rem; border: 1px solid var(--ink); border-radius: 9px; font-size: 0.86rem; font-weight: 800; text-decoration: none; transition: transform 160ms ease; }
+      .button:hover { transform: translateY(-2px); }
+      .button-primary { background: var(--ink); color: white; }
+      .button-secondary { background: transparent; }
+
+      .primary-wallet { overflow: hidden; padding: 1.4rem; border: 1px solid #2c3428; border-radius: var(--radius); background: var(--ink); box-shadow: 0 35px 80px rgba(17, 21, 16, 0.2); color: white; transform: rotate(1deg); }
+      .wallet-topline { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+      .wallet-topline p { margin: 0; font-weight: 800; }
+      .live-dot { padding: 0.3rem 0.5rem; border: 1px solid rgba(223, 255, 85, 0.45); border-radius: 999px; color: var(--acid); font-family: var(--mono); font-size: 0.62rem; }
+      .wallet-path { margin: 3rem 0 0.7rem; color: #aeb6a9; font-family: var(--mono); font-size: 0.72rem; }
+      .wallet-address { overflow-wrap: anywhere; margin: 0; color: var(--acid); font-family: var(--mono); font-size: clamp(1.15rem, 3vw, 1.55rem); line-height: 1.45; }
+      .wallet-stats { display: grid; grid-template-columns: 1fr 1.5fr; gap: 1rem; margin-top: 1.4rem; padding-top: 1.2rem; border-top: 1px solid #343b31; }
+      .wallet-stats div { display: flex; flex-direction: column; }
+      .wallet-stats span { color: #9ba396; font-size: 0.64rem; text-transform: uppercase; }
+      .wallet-stats strong { margin-top: 0.2rem; font-size: 0.76rem; }
+
+      .copy-button, .table-copy { min-height: 2.35rem; padding: 0.45rem 0.75rem; border: 1px solid var(--ink); border-radius: 7px; background: transparent; color: var(--ink); cursor: pointer; font-size: 0.72rem; font-weight: 800; }
+      .copy-light { margin-top: 1rem; border-color: #4e584a; color: white; }
+      .copy-button:hover, .table-copy:hover { background: var(--acid); color: var(--ink); }
+
+      .danger-banner { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 1.3rem; align-items: center; padding: clamp(1.5rem, 4vw, 2.5rem); border: 2px solid var(--orange); border-radius: var(--radius); background: var(--red-soft); }
+      .danger-banner h2 { color: #bf3916; font-size: clamp(2rem, 4vw, 3.5rem); }
+      .danger-banner p:last-child { max-width: 750px; margin: 0.7rem 0 0; color: #673324; }
+      .danger-icon { display: grid; width: 3.2rem; height: 3.2rem; place-items: center; border-radius: 50%; background: var(--orange); color: white; font-size: 1.5rem; font-weight: 800; }
+      .danger-stamp { padding: 0.45rem 0.65rem; border: 2px solid var(--orange); color: #bf3916; font-family: var(--mono); font-size: 0.72rem; font-weight: 500; transform: rotate(-4deg); }
+
+      .section { padding: clamp(5.5rem, 11vw, 9rem) 0; border-top: 1px solid var(--line); scroll-margin-top: 6rem; }
+      .danger-banner + .section { border-top: 0; }
+      .section-heading { max-width: 800px; }
+      .section-heading > p:not(.eyebrow) { max-width: 690px; margin: 1.2rem 0 0; color: var(--muted); }
+      .centered { margin-inline: auto; text-align: center; }
+      code { font-family: var(--mono); }
+      p code { padding: 0.12rem 0.28rem; border: 1px solid var(--line); border-radius: 4px; background: var(--surface); font-size: 0.85em; }
+
+      .seed-card { margin-top: 3rem; padding: clamp(1.3rem, 4vw, 2.5rem); border: 1px solid var(--ink); border-radius: var(--radius); background: var(--surface); box-shadow: 12px 12px 0 var(--acid); }
+      .seed-card-header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+      .seed-card-header p { margin: 0.35rem 0 0; font-weight: 800; }
+      .mono-label { color: var(--green); font-family: var(--mono); font-size: 0.66rem; }
+      .seed-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.65rem; margin: 2rem 0 0; padding: 0; list-style: none; }
+      .seed-grid li { display: flex; gap: 0.65rem; align-items: baseline; min-width: 0; padding: 0.85rem; border: 1px solid var(--line); border-radius: 8px; background: white; }
+      .seed-grid span { color: #989e94; font-family: var(--mono); font-size: 0.62rem; }
+      .seed-grid strong { overflow: hidden; font-family: var(--mono); font-size: clamp(0.78rem, 1.6vw, 0.94rem); text-overflow: ellipsis; }
+      .seed-warning { margin: 1.3rem 0 0; color: #a3381b; font-size: 0.82rem; font-weight: 700; }
+      .context-note { display: grid; grid-template-columns: auto 1fr; gap: 1.2rem; max-width: 850px; margin-top: 2.5rem; padding: 1.4rem; border-left: 4px solid var(--ink); background: rgba(251, 250, 243, 0.72); }
+      .context-note p { margin: 0.5rem 0 0; color: var(--muted); }
+      .context-number { font-family: var(--mono); font-size: 2rem; font-weight: 500; }
+
+      .heading-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 0.65fr); gap: 3rem; max-width: none; align-items: end; }
+      .heading-row > p { margin: 0; }
+      .address-table-wrap { margin-top: 3rem; overflow-x: auto; border: 1px solid var(--ink); border-radius: var(--radius); background: var(--surface); }
+      table { width: 100%; min-width: 860px; border-collapse: collapse; }
+      th, td { padding: 1rem; border-bottom: 1px solid var(--line); text-align: left; }
+      thead { background: var(--ink); color: white; }
+      thead th { color: #bcc4b8; font-family: var(--mono); font-size: 0.65rem; font-weight: 500; text-transform: uppercase; }
+      tbody tr:last-child th, tbody tr:last-child td { border-bottom: 0; }
+      tbody tr:hover { background: #f0f1e5; }
+      tbody th span { display: block; font-family: var(--mono); }
+      tbody th small { display: inline-block; color: var(--green); font-size: 0.62rem; }
+      .primary-row { background: rgba(223, 255, 85, 0.28); }
+      .path-cell, .address-cell { font-family: var(--mono); font-size: 0.73rem; white-space: nowrap; }
+      .address-cell { font-weight: 500; }
+      .table-note { max-width: 760px; margin: 1rem 0 0; color: var(--muted); font-size: 0.78rem; }
+
+      .derivation-flow { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.7rem; margin: 3.5rem 0 0; padding: 0; counter-reset: item; list-style: none; }
+      .derivation-flow li { position: relative; display: flex; min-height: 150px; flex-direction: column; justify-content: flex-end; padding: 1rem; border: 1px solid var(--line); border-radius: 11px; background: rgba(251, 250, 243, 0.75); }
+      .derivation-flow li:nth-child(4), .derivation-flow li:nth-child(8) { background: var(--acid); }
+      .derivation-flow li > span { position: absolute; top: 0.8rem; right: 0.8rem; color: #969d91; font-family: var(--mono); font-size: 0.62rem; }
+      .derivation-flow strong { font-size: 0.92rem; }
+      .derivation-flow small { margin-top: 0.2rem; color: var(--muted); font-size: 0.7rem; }
+      .standards-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 3.5rem; border-top: 1px solid var(--line); border-left: 1px solid var(--line); }
+      .standards-grid article { min-height: 185px; padding: 1.4rem; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+      .standards-grid span { color: var(--orange); font-family: var(--mono); font-size: 0.75rem; font-weight: 500; }
+      .standards-grid h3 { margin-top: 2.2rem; }
+      .standards-grid p { margin: 0.45rem 0 0; color: var(--muted); font-size: 0.8rem; }
+
+      .signature-section { display: grid; grid-template-columns: minmax(0, 0.82fr) minmax(420px, 1.18fr); gap: clamp(2.5rem, 7vw, 6rem); align-items: start; }
+      .signature-copy > p:not(.eyebrow):not(.identity-caveat) { color: var(--muted); }
+      .identity-card { margin-top: 2rem; padding: 1.2rem; border: 1px solid var(--line); border-radius: 11px; background: var(--surface); }
+      .identity-card span { color: var(--muted); font-family: var(--mono); font-size: 0.62rem; text-transform: uppercase; }
+      .identity-card strong { display: block; margin-top: 0.4rem; font-size: 1.35rem; }
+      .identity-card p { margin: 0; color: var(--green); }
+      .identity-caveat { margin-top: 1rem; color: var(--muted); font-size: 0.75rem; }
+      .proof-card { overflow: hidden; border: 1px solid var(--ink); border-radius: var(--radius); background: var(--ink); color: white; box-shadow: 12px 12px 0 #bac0b6; }
+      .proof-status { display: flex; gap: 0.9rem; align-items: center; padding: 1.3rem; border-bottom: 1px solid #343b31; }
+      .check { display: grid; width: 2.6rem; height: 2.6rem; place-items: center; border-radius: 50%; background: var(--acid); color: var(--ink); font-weight: 800; }
+      .proof-status div { display: flex; flex-direction: column; }
+      .proof-status small { color: #9da699; font-family: var(--mono); font-size: 0.58rem; }
+      .proof-status strong { color: var(--acid); }
+      .proof-data { margin: 0; }
+      .proof-data div { display: grid; grid-template-columns: 8.5rem minmax(0, 1fr); gap: 1rem; padding: 1rem 1.3rem; border-bottom: 1px solid #343b31; }
+      .proof-data dt { color: #9da699; font-size: 0.68rem; }
+      .proof-data dd { min-width: 0; margin: 0; overflow-wrap: anywhere; font-family: var(--mono); font-size: 0.67rem; }
+      .copy-proof { margin: 1rem 1.3rem 1.3rem; border-color: #4e584a; color: white; }
+
+      .lessons-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.8rem; margin-top: 3rem; }
+      .lessons-grid article { min-height: 230px; padding: 1.35rem; border: 1px solid var(--line); border-radius: 12px; background: rgba(251, 250, 243, 0.75); }
+      .lessons-grid span { color: var(--orange); font-family: var(--mono); font-size: 0.68rem; }
+      .lessons-grid h3 { margin-top: 3rem; font-size: 1.12rem; }
+      .lessons-grid p { margin: 0.65rem 0 0; color: var(--muted); font-size: 0.82rem; }
+      .lessons-grid .lesson-danger { border-color: var(--orange); background: var(--red-soft); }
+
+      footer { display: flex; justify-content: space-between; gap: 2rem; align-items: end; padding: 3rem 0; border-top: 1px solid var(--line); }
+      footer p { margin: 0; color: var(--muted); font-size: 0.75rem; }
+      .footer-title { color: var(--ink); font-size: 1rem; font-weight: 800; }
+      .footer-author { display: flex; flex-direction: column; text-align: right; }
+      .footer-author span { color: var(--muted); font-family: var(--mono); font-size: 0.68rem; }
+      .toast { position: fixed; z-index: 50; right: 1rem; bottom: 1rem; max-width: min(420px, calc(100% - 2rem)); margin: 0; padding: 0.8rem 1rem; border-radius: 8px; background: var(--ink); color: white; box-shadow: 0 16px 45px rgba(17, 21, 16, 0.22); font-size: 0.76rem; opacity: 0; pointer-events: none; transform: translateY(1rem); transition: opacity 180ms ease, transform 180ms ease; }
+      .toast.visible { opacity: 1; transform: translateY(0); }
+      .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+
+      @media (max-width: 900px) {
+        nav { display: none; }
+        .hero, .signature-section { grid-template-columns: 1fr; }
+        .hero { min-height: auto; }
+        .primary-wallet { max-width: 620px; transform: none; }
+        .seed-grid, .derivation-flow { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .standards-grid, .lessons-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .heading-row { grid-template-columns: 1fr; gap: 1rem; }
+      }
+      @media (max-width: 620px) {
+        .student-chip { display: none; }
+        h1 { font-size: clamp(3.2rem, 17vw, 5.2rem); }
+        .danger-banner { grid-template-columns: auto 1fr; }
+        .danger-stamp { grid-column: 2; justify-self: start; }
+        .seed-card-header, footer { align-items: flex-start; flex-direction: column; }
+        .seed-grid, .standards-grid, .lessons-grid { grid-template-columns: 1fr; }
+        .derivation-flow { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .wallet-stats { grid-template-columns: 1fr; }
+        .signature-section { grid-template-columns: minmax(0, 1fr); }
+        .proof-data div { grid-template-columns: 1fr; gap: 0.3rem; }
+        .footer-author { text-align: left; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        html { scroll-behavior: auto; }
+        *, *::before, *::after { transition-duration: 0.01ms !important; }
+      }
+    </style>
+  </head>
+  <body>
+    <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+    <header class="site-header">
+      <a class="brand" href="#inicio" aria-label="Ir al inicio"><span class="brand-mark" aria-hidden="true">JT</span><span>LAB2JT</span></a>
+      <nav aria-label="Navegación principal">
+        <a href="#semilla">Semilla</a><a href="#direcciones">Direcciones</a><a href="#proceso">Proceso</a><a href="#firma">Firma</a><a href="#aprendido">Aprendido</a>
+      </nav>
+      <p class="student-chip">José Tanchez · 20230005</p>
+    </header>
+
+    <main id="contenido">
+      <section class="hero" id="inicio" aria-labelledby="titulo-principal">
+        <div>
+          <p class="eyebrow">Tech &amp; Freedom · Laboratorio de wallets HD</p>
+          <h1 id="titulo-principal">Una frase.<br><span>Diez direcciones.</span></h1>
+          <p class="hero-summary">Una demostración pública y reproducible de cómo doce palabras BIP-39 se convierten en múltiples cuentas Ethereum sin crear diez secretos independientes.</p>
+          <div class="hero-actions"><a class="button button-primary" href="#semilla">Ver la semilla pública</a><a class="button button-secondary" href="#proceso">Entender el proceso</a></div>
+        </div>
+        <aside class="primary-wallet" aria-labelledby="wallet-title">
+          <div class="wallet-topline"><p id="wallet-title">Cuenta principal</p><span class="live-dot">Índice 0</span></div>
+          <p class="wallet-path">m/44'/60'/0'/0/0</p>
+          <p class="wallet-address" id="primary-address">0xcc78CE0E4421164e32AD2D1FDb686c4e73832852</p>
+          <button class="copy-button copy-light" type="button" data-copy-target="#primary-address">Copiar dirección</button>
+          <div class="wallet-stats"><div><span>Formato</span><strong>Ethereum / EVM</strong></div><div><span>Estado</span><strong>Pública y comprometida</strong></div></div>
+        </aside>
+      </section>
+
+      <section class="danger-banner" aria-labelledby="advertencia-title">
+        <div class="danger-icon" aria-hidden="true">!</div>
+        <div><p class="eyebrow">Advertencia obligatoria</p><h2 id="advertencia-title">Esta wallet no es segura.</h2><p>La frase semilla está publicada deliberadamente. Cualquier persona puede reconstruir sus claves y controlar todas las direcciones. Nunca envíes ETH, tokens o NFT a estas cuentas.</p></div>
+        <span class="danger-stamp">SOLO DEMO</span>
+      </section>
+
+      <section class="section" id="semilla" aria-labelledby="semilla-title">
+        <div class="section-heading"><p class="eyebrow">01 · El único origen</p><h2 id="semilla-title">Doce palabras que controlan todo el árbol</h2><p>BIP-39 convierte entropía y un checksum en una lista de palabras fácil de respaldar. El orden es parte del secreto: cambiar una palabra o moverla de posición produce otra wallet.</p></div>
+        <div class="seed-card">
+          <div class="seed-card-header"><div><span class="mono-label">MNEMONIC · BIP-39 · 128 BITS</span><p>Frase semilla educativa y pública</p></div><button class="copy-button" type="button" data-copy-value="churn neck hammer cinnamon roof state shrug defy spare dinner behind crush">Copiar 12 palabras</button></div>
+          <ol class="seed-grid" aria-label="Frase semilla de doce palabras">
+            <li><span>01</span><strong>churn</strong></li><li><span>02</span><strong>neck</strong></li><li><span>03</span><strong>hammer</strong></li><li><span>04</span><strong>cinnamon</strong></li>
+            <li><span>05</span><strong>roof</strong></li><li><span>06</span><strong>state</strong></li><li><span>07</span><strong>shrug</strong></li><li><span>08</span><strong>defy</strong></li>
+            <li><span>09</span><strong>spare</strong></li><li><span>10</span><strong>dinner</strong></li><li><span>11</span><strong>behind</strong></li><li><span>12</span><strong>crush</strong></li>
+          </ol>
+          <p class="seed-warning">Publicarla permite derivar las claves privadas, aunque esas claves no aparezcan impresas aquí.</p>
+        </div>
+        <aside class="context-note"><span class="context-number">≠</span><div><h3>No es la dirección aleatoria de <code>sign-raw.js</code></h3><p>Ese archivo genera una clave privada nueva en cada ejecución y no utiliza una frase semilla. Aquí, la dirección principal nace específicamente de <code>m/44'/60'/0'/0/0</code> para que todo pueda reproducirse.</p></div></aside>
+      </section>
+
+      <section class="section" id="direcciones" aria-labelledby="direcciones-title">
+        <div class="section-heading heading-row"><div><p class="eyebrow">02 · Un árbol, muchas cuentas</p><h2 id="direcciones-title">Las primeras diez direcciones</h2></div><p>Cada fila cambia únicamente el índice final. La misma semilla y la misma ruta siempre producen exactamente estas direcciones con checksum EIP-55.</p></div>
+        <div class="address-table-wrap">
+          <table>
+            <caption class="sr-only">Primeras diez direcciones derivadas de la frase semilla</caption>
+            <thead><tr><th>Índice</th><th>Ruta BIP-44</th><th>Dirección Ethereum</th><th><span class="sr-only">Acción</span></th></tr></thead>
+            <tbody>
+              <tr class="primary-row"><th scope="row"><span>00</span><small>Principal</small></th><td class="path-cell">m/44'/60'/0'/0/0</td><td class="address-cell">0xcc78CE0E4421164e32AD2D1FDb686c4e73832852</td><td><button class="table-copy" data-copy-value="0xcc78CE0E4421164e32AD2D1FDb686c4e73832852">Copiar</button></td></tr>
+              <tr><th scope="row"><span>01</span></th><td class="path-cell">m/44'/60'/0'/0/1</td><td class="address-cell">0xD48A575A510293CE404fe5016B18A15aDe77E443</td><td><button class="table-copy" data-copy-value="0xD48A575A510293CE404fe5016B18A15aDe77E443">Copiar</button></td></tr>
+              <tr><th scope="row"><span>02</span></th><td class="path-cell">m/44'/60'/0'/0/2</td><td class="address-cell">0xD734be7F3148926c35bE4F963d8718F12f3f1a7e</td><td><button class="table-copy" data-copy-value="0xD734be7F3148926c35bE4F963d8718F12f3f1a7e">Copiar</button></td></tr>
+              <tr><th scope="row"><span>03</span></th><td class="path-cell">m/44'/60'/0'/0/3</td><td class="address-cell">0x944b9C03e3D1908D8F44f9eb59C394d0ea712816</td><td><button class="table-copy" data-copy-value="0x944b9C03e3D1908D8F44f9eb59C394d0ea712816">Copiar</button></td></tr>
+              <tr><th scope="row"><span>04</span></th><td class="path-cell">m/44'/60'/0'/0/4</td><td class="address-cell">0xc552f8EF5B3A71490C537875De2C977621412C2D</td><td><button class="table-copy" data-copy-value="0xc552f8EF5B3A71490C537875De2C977621412C2D">Copiar</button></td></tr>
+              <tr><th scope="row"><span>05</span></th><td class="path-cell">m/44'/60'/0'/0/5</td><td class="address-cell">0x23130Ab18131C0caD0a487ab9743E3b2Ce03Bafb</td><td><button class="table-copy" data-copy-value="0x23130Ab18131C0caD0a487ab9743E3b2Ce03Bafb">Copiar</button></td></tr>
+              <tr><th scope="row"><span>06</span></th><td class="path-cell">m/44'/60'/0'/0/6</td><td class="address-cell">0x5cB792bF85e8d80179a527892d029659D5247Fe4</td><td><button class="table-copy" data-copy-value="0x5cB792bF85e8d80179a527892d029659D5247Fe4">Copiar</button></td></tr>
+              <tr><th scope="row"><span>07</span></th><td class="path-cell">m/44'/60'/0'/0/7</td><td class="address-cell">0x5C3454211C20F9d6c071F1b80883545D33AE7ede</td><td><button class="table-copy" data-copy-value="0x5C3454211C20F9d6c071F1b80883545D33AE7ede">Copiar</button></td></tr>
+              <tr><th scope="row"><span>08</span></th><td class="path-cell">m/44'/60'/0'/0/8</td><td class="address-cell">0xaBa685FB2026F0B0005C0201F1d79CE26F4C458c</td><td><button class="table-copy" data-copy-value="0xaBa685FB2026F0B0005C0201F1d79CE26F4C458c">Copiar</button></td></tr>
+              <tr><th scope="row"><span>09</span></th><td class="path-cell">m/44'/60'/0'/0/9</td><td class="address-cell">0xf4dcB763FEEF2fb592FBb4b4F86F582fe8fF6a7f</td><td><button class="table-copy" data-copy-value="0xf4dcB763FEEF2fb592FBb4b4F86F582fe8fF6a7f">Copiar</button></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="table-note">“Todas las direcciones” significa todas las mostradas para esta entrega. El árbol HD puede continuar con más índices; no existe una lista práctica que termine en diez.</p>
+      </section>
+
+      <section class="section" id="proceso" aria-labelledby="proceso-title">
+        <div class="section-heading centered"><p class="eyebrow">03 · Debajo de la interfaz</p><h2 id="proceso-title">De palabras legibles a una dirección Ethereum</h2><p>Cada capa tiene una responsabilidad distinta. Ninguna blockchain recibe la frase semilla.</p></div>
+        <ol class="derivation-flow">
+          <li><span>01</span><strong>Frase BIP-39</strong><small>12 palabras ordenadas</small></li><li><span>02</span><strong>Semilla binaria</strong><small>512 bits mediante PBKDF2</small></li>
+          <li><span>03</span><strong>Clave maestra</strong><small>Raíz del árbol BIP-32</small></li><li><span>04</span><strong>Ruta BIP-44</strong><small>m/44'/60'/0'/0/i</small></li>
+          <li><span>05</span><strong>Clave hija</strong><small>Un secreto por índice</small></li><li><span>06</span><strong>Clave pública</strong><small>Punto sobre secp256k1</small></li>
+          <li><span>07</span><strong>Keccak-256</strong><small>Hash de la clave pública</small></li><li><span>08</span><strong>Dirección EVM</strong><small>20 bytes + checksum EIP-55</small></li>
+        </ol>
+        <div class="standards-grid">
+          <article><span>BIP-39</span><h3>Recuperación</h3><p>Representa el respaldo raíz con palabras y checksum.</p></article><article><span>BIP-32</span><h3>Jerarquía</h3><p>Permite derivar un árbol de claves desde una sola semilla.</p></article>
+          <article><span>BIP-44</span><h3>Convención</h3><p>Define rutas compatibles entre distintas wallets y monedas.</p></article><article><span>60'</span><h3>Ethereum</h3><p>Es el identificador de moneda usado en esta ruta.</p></article>
+          <article><span>secp256k1</span><h3>Clave pública</h3><p>Es la curva elíptica compartida por las cuentas Ethereum.</p></article><article><span>EIP-55</span><h3>Checksum</h3><p>Usa mayúsculas y minúsculas para detectar errores.</p></article>
+        </div>
+      </section>
+
+      <section class="section signature-section" id="firma" aria-labelledby="firma-title">
+        <div class="signature-copy"><p class="eyebrow">04 · Prueba de control</p><h2 id="firma-title">Una firma liga el mensaje con la cuenta principal</h2><p>La cuenta del índice 0 firmó datos estructurados EIP-712. La verificación recuperó la misma dirección sin revelar una clave privada ni contactar una red.</p><div class="identity-card"><span>Firmante declarado</span><strong>José Tanchez</strong><p>Carnet 20230005</p></div><p class="identity-caveat">La firma demuestra control de esta cuenta pública durante el laboratorio. Incluir un nombre y carnet en el mensaje no sustituye una validación institucional de identidad.</p></div>
+        <div class="proof-card">
+          <div class="proof-status"><span class="check">✓</span><div><small>VERIFICACIÓN EIP-712</small><strong>Firma válida · dirección coincide</strong></div></div>
+          <dl class="proof-data">
+            <div><dt>Mensaje exacto</dt><dd>student="José Tanchez" · carnet="20230005" · wallet="0xcc78CE0E4421164e32AD2D1FDb686c4e73832852" · purpose="Demostración académica de derivación HD; cuenta pública y sin fondos."</dd></div>
+            <div><dt>Dominio</dt><dd>Tech &amp; Freedom — Wallet Lab · chainId 31337</dd></div>
+            <div><dt>Recuperada</dt><dd>0xcc78CE0E4421164e32AD2D1FDb686c4e73832852</dd></div>
+            <div><dt>Hash</dt><dd>0x4e5be0fd21d769aded147d96d89f45447460b3d3868fad279623bf0af250d02a</dd></div>
+            <div><dt>Firma</dt><dd id="signature-value">0x15aa19927bc44195e26a6e6e3f9c7c64b04eac03082159683c02314c8d6dba5420254708a8358fe3c0a0f04a8e46b7b99d37b64628e46f1997ac835c0a014c251c</dd></div>
+          </dl>
+          <button class="copy-button copy-proof" type="button" data-copy-target="#signature-value">Copiar firma completa</button>
+        </div>
+      </section>
+
+      <section class="section" id="aprendido" aria-labelledby="aprendido-title">
+        <div class="section-heading"><p class="eyebrow">05 · Lo aprendido</p><h2 id="aprendido-title">La dirección es el final visible, no el secreto</h2></div>
+        <div class="lessons-grid">
+          <article><span>01</span><h3>Una semilla, muchas claves</h3><p>La frase restaura el árbol completo; cada índice deriva una clave privada y dirección diferente.</p></article>
+          <article><span>02</span><h3>La ruta también importa</h3><p>La misma semilla con otra ruta produce cuentas distintas. Semilla y ruta permiten reproducir el resultado.</p></article>
+          <article><span>03</span><h3>La dirección no guarda la clave</h3><p>Ethereum conoce direcciones, firmas y estado. La frase y las claves permanecen fuera de la blockchain.</p></article>
+          <article><span>04</span><h3>EVM comparte el formato</h3><p>La cuenta funciona en Ethereum, Base, Polygon o Arbitrum; sus balances pertenecen a redes separadas.</p></article>
+          <article><span>05</span><h3>Firmar no es revelar</h3><p>Una firma verifica control de la cuenta y la integridad del mensaje sin publicar la clave privada.</p></article>
+          <article class="lesson-danger"><span>06</span><h3>Publicar la semilla rompe la seguridad</h3><p>Borrar la página después no devuelve la confidencialidad. Esta wallet debe permanecer vacía para siempre.</p></article>
+        </div>
+      </section>
+    </main>
+
+    <footer><div><p class="footer-title">LAB2JT · Semilla → Ethereum</p><p>Laboratorio académico reproducible y sin conexión a una blockchain.</p></div><div class="footer-author"><strong>José Tanchez</strong><span>Carnet 20230005 · <span id="year">2026</span></span></div></footer>
+    <p class="toast" id="copy-status" role="status" aria-live="polite"></p>
+
+    <script>
+      'use strict';
+      const status = document.querySelector('#copy-status');
+      let statusTimer;
+
+      async function copyText(text) {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(text);
+          return;
+        }
+        const field = document.createElement('textarea');
+        field.value = text;
+        field.setAttribute('readonly', '');
+        field.style.position = 'fixed';
+        field.style.opacity = '0';
+        document.body.append(field);
+        field.select();
+        const copied = document.execCommand('copy');
+        field.remove();
+        if (!copied) throw new Error('No se pudo copiar');
+      }
+
+      function announce(message) {
+        window.clearTimeout(statusTimer);
+        status.textContent = message;
+        status.classList.add('visible');
+        statusTimer = window.setTimeout(() => status.classList.remove('visible'), 2400);
+      }
+
+      document.querySelectorAll('[data-copy-value], [data-copy-target]').forEach((button) => {
+        button.addEventListener('click', async () => {
+          const target = button.dataset.copyTarget && document.querySelector(button.dataset.copyTarget);
+          const value = button.dataset.copyValue || (target ? target.textContent.trim() : '');
+          try {
+            await copyText(value);
+            announce(value.includes(' ') ? 'Semilla copiada. Es pública y está comprometida.' : 'Contenido copiado. No envíes fondos a estas cuentas.');
+          } catch {
+            announce('No se pudo copiar. Selecciona el contenido manualmente.');
+          }
+        });
+      });
+
+      document.querySelector('#year').textContent = new Date().getFullYear();
+    </script>
+  </body>
+</html>
